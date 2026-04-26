@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>APP Supermercado </title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supermarket Tycoon</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:    #2e7d32;
+  --green2:   #43a047;
+  --lime:     #8bc34a;
+  --bg:       #f0f7eb;
+  --card:     #ffffff;
+  --text:     #1b2e1b;
+  --muted:    #6a8a6a;
+  --accent:   #ff7043;
+  --gold:     #ffc107;
+  --red:      #e53935;
+  --blue:     #1976d2;
+  --shadow:   0 4px 20px rgba(0,0,0,0.10);
+  --radius:   16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Quicksand', sans-serif;
+  background: linear-gradient(135deg, #56ab2f 0%, #2e7d32 60%, #1b5e20 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px 8px 40px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button { touch-action: manipulation; cursor: pointer; }
+button:active { transform: scale(0.94); }
+
+/* ── GAME WRAPPER ── */
+.game {
+  width: 480px;
+  max-width: 100%;
+  background: var(--bg);
+  border-radius: 24px;
+  box-shadow: 0 12px 60px rgba(0,0,0,0.35);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── MENU ── */
+.menu {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 30%, #2e7d32, #0d3b12);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+  border-radius: 24px;
+  animation: fadeIn .4s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.menu-box {
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(8px);
+  padding: 28px 24px;
+  border-radius: 20px;
+  color: white;
+  text-align: center;
+  width: 82%;
+  max-width: 320px;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.menu-box h1 {
+  font-family: 'Nunito', sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  margin-bottom: 6px;
+}
+
+.menu-box p { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 16px; }
+
+.menu-box button {
+  width: 100%;
+  margin-top: 9px;
+  padding: 11px;
+  border-radius: 12px;
+  border: none;
+  font-size: 14px;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 600;
+  background: var(--green2);
+  color: white;
+  transition: background .2s, transform .1s;
+}
+.menu-box button:hover { background: var(--lime); color: var(--text); }
+.menu-box button.danger { background: #c62828; }
+.menu-box button.neutral { background: #455a64; }
+
+/* ── SETTINGS PANEL ── */
+.settings-panel {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 30;
+  justify-content: center;
+  align-items: center;
+  border-radius: 24px;
+  animation: fadeIn .25s ease;
+}
+.settings-panel.open { display: flex; }
+
+.settings-box {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px 22px;
+  width: 85%;
+  max-width: 320px;
+  box-shadow: var(--shadow);
+}
+
+.settings-box h2 {
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.setting-row label { font-weight: 600; }
+
+/* Toggle switch */
+.toggle { position: relative; width: 46px; height: 25px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: #ccc; border-radius: 25px;
+  transition: background .25s;
+  cursor: pointer;
+}
+.toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 19px; height: 19px;
+  left: 3px; top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform .25s;
+}
+.toggle input:checked + .toggle-slider { background: var(--green2); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(21px); }
+
+select.styled {
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  background: white;
+  color: var(--text);
+  outline: none;
+}
+
+.settings-save {
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px;
+  border-radius: 12px;
+  border: none;
+  background: var(--green2);
+  color: white;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Save slots */
+.save-slots {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.save-slot-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 10px;
+  border: 2px solid var(--green2);
+  background: transparent;
+  color: var(--green);
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+}
+.save-slot-btn:hover { background: var(--green2); color: white; }
+.save-slot-btn.load { border-color: var(--blue); color: var(--blue); }
+.save-slot-btn.load:hover { background: var(--blue); color: white; }
+
+/* ── STORE ── */
+#store {
+  position: relative;
+  height: 260px;
+  background: linear-gradient(180deg, #fffde7 0%, #f1f8e9 100%);
+  border-bottom: 3px solid #c8e6c9;
+  overflow: hidden;
+  transition: height 0.4s cubic-bezier(.4,0,.2,1);
+}
+
+/* Floor tiles */
+#store::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 60px),
+    repeating-linear-gradient(0deg,  rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 60px);
+  pointer-events: none;
+}
+
+.shelf {
+  position: absolute;
+  font-size: 15px;
+  background: linear-gradient(135deg, #fff9c4, #fff3e0);
+  border: 2px solid #ffe082;
+  padding: 4px 8px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  transition: transform .2s;
+}
+.shelf:hover { transform: scale(1.08); }
+.shelf.low { border-color: var(--red); background: #ffebee; }
+
+.cashier {
+  position: absolute;
+  bottom: 10px; left: 10px;
+  font-size: 30px;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,0.2));
+  animation: cashierBob 3s ease-in-out infinite;
+}
+@keyframes cashierBob {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.worker {
+  position: absolute;
+  bottom: 14px;
+  font-size: 22px;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+  transition: left .6s ease;
+}
+
+.client {
+  position: absolute;
+  font-size: 22px;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.18));
+  transition: left 1.8s ease-in-out, top 1.8s ease-in-out;
+}
+
+/* Floating coin pop */
+.coin-pop {
+  position: absolute;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  color: #2e7d32;
+  pointer-events: none;
+  animation: coinFloat 1.4s forwards ease-out;
+  z-index: 99;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+@keyframes coinFloat {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  60%  { opacity: 1; transform: translateY(-40px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-70px) scale(0.9); }
+}
+
+/* ── HUD ── */
+.hud {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--card);
+  border-bottom: 1px solid #e8f5e9;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-pill .emoji { font-size: 14px; }
+.stat-pill .val   { font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 900; }
+
+.stat-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px;
+  border-radius: 0 0 0 10px;
+  transition: width .5s ease, background .5s;
+}
+
+/* Money takes full row */
+.stat-pill.money-pill {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+  border: 2px solid #a5d6a7;
+  font-size: 15px;
+  justify-content: center;
+}
+.stat-pill.money-pill .val { font-size: 22px; color: var(--green); }
+
+/* Day pill */
+.stat-pill.day-pill { justify-content: center; }
+
+/* Rank pill */
+.rank-pill {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #fff8e1, #fffde7);
+  border: 2px solid #ffe082;
+  justify-content: center;
+  font-size: 13px;
+}
+.rank-pill .val { color: #f57f17; font-size: 15px; }
+
+/* ── ACTIONS ── */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--card);
+  border-bottom: 1px solid #e8f5e9;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 6px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  color: white;
+  background: var(--green2);
+  transition: background .2s, border .2s, transform .1s;
+  line-height: 1.2;
+}
+.action-btn .icon { font-size: 18px; }
+.action-btn:hover { background: var(--green); }
+.action-btn.disabled { background: #ccc; color: #999; pointer-events: none; }
+
+/* ── SHOP ── */
+.shop-section {
+  padding: 8px 12px 4px;
+  background: var(--card);
+  border-bottom: 1px solid #e8f5e9;
+}
+
+.shop-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.shop-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.shop-btn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 2px solid #c8e6c9;
+  background: white;
+  color: var(--text);
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  transition: all .2s;
+}
+.shop-btn:hover { background: #e8f5e9; border-color: var(--green2); }
+.shop-btn:active { transform: scale(0.93); }
+
+/* ── STATS PANEL ── */
+.stats-section {
+  padding: 8px 12px;
+  background: var(--card);
+  border-bottom: 1px solid #e8f5e9;
+}
+
+.stats-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.stat-card {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 7px 10px;
+  text-align: center;
+}
+
+.stat-card .sc-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+.stat-card .sc-val   { font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 900; color: var(--text); }
+
+/* Progress bar under each stat card */
+.bar-wrap {
+  height: 5px;
+  background: #e0e0e0;
+  border-radius: 5px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width .5s ease, background .5s;
+}
+
+/* ── LOG ── */
+.log-section {
+  padding: 8px 12px 12px;
+  background: var(--bg);
+}
+
+.log-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.log {
+  height: 85px;
+  overflow-y: auto;
+  background: var(--card);
+  font-size: 11.5px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  border: 1px solid #e8f5e9;
+  line-height: 1.6;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.log::-webkit-scrollbar { width: 4px; }
+.log::-webkit-scrollbar-thumb { background: #c8e6c9; border-radius: 4px; }
+
+/* ── TOAST NOTIFICATION ── */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: #1b2e1b;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 50px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  z-index: 999;
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── ACHIEVEMENT BANNER ── */
+.achievement {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(135deg, #f57f17, #fbc02d);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 50px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: 14px;
+  z-index: 999;
+  box-shadow: 0 6px 25px rgba(245,127,23,0.4);
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.achievement.show { transform: translateX(-50%) translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 520px) {
+  body { padding: 0; align-items: flex-start; }
+  .game { width: 100vw; border-radius: 0; min-height: 100vh; }
+  .menu { border-radius: 0; }
+  .settings-panel { border-radius: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Toast & Achievement -->
+<div class="toast" id="toast"></div>
+<div class="achievement" id="achievementBanner"></div>
+
+<div class="game">
+
+  <!-- MENU -->
+  <div id="menu" class="menu">
+    <div class="menu-box">
+      <h1>🛒 Supermarket Tycoon</h1>
+      <p>Construye tu imperio de supermercados</p>
+      <button onclick="startGame()">▶ Comenzar</button>
+      <button class="neutral" onclick="openSettings()">⚙ Ajustes</button>
+      <button class="danger" onclick="resetGame()">🗑 Resetear</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS PANEL -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-box">
+      <h2>⚙ Ajustes</h2>
+
+      <div class="setting-row">
+        <label>🔊 Sonido</label>
+        <label class="toggle">
+          <input type="checkbox" id="soundToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <label>⚡ Velocidad</label>
+        <select class="styled" id="speedSelect">
+          <option value="1">Normal</option>
+          <option value="0.5">Lenta</option>
+          <option value="2">Rápida</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label>💀 Dificultad</label>
+        <select class="styled" id="diffSelect">
+          <option value="normal">Normal</option>
+          <option value="easy">Fácil</option>
+          <option value="hard">Difícil</option>
+        </select>
+      </div>
+
+      <hr style="border:none;border-top:1px solid #eee;margin:14px 0 10px">
+      <div class="stats-title">💾 Guardado manual</div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button class="save-slot-btn" onclick="saveGame(1)">💾 Slot 1</button>
+        <button class="save-slot-btn" onclick="saveGame(2)">💾 Slot 2</button>
+        <button class="save-slot-btn" onclick="saveGame(3)">💾 Slot 3</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:14px">
+        <button class="save-slot-btn load" onclick="loadGame(1)">📂 Slot 1</button>
+        <button class="save-slot-btn load" onclick="loadGame(2)">📂 Slot 2</button>
+        <button class="save-slot-btn load" onclick="loadGame(3)">📂 Slot 3</button>
+      </div>
+
+      <div class="stats-title">📊 Estadísticas históricas</div>
+      <div id="historicStats" style="font-size:12px;color:#555;margin-bottom:14px;line-height:1.8;font-weight:600;"></div>
+
+      <button class="settings-save" onclick="closeSettings()">✓ Cerrar</button>
+    </div>
+  </div>
+
+  <!-- STORE -->
+  <div class="store" id="store">
+    <div id="shelves"></div>
+    <div class="cashier">🧑‍💼</div>
+    <div id="workers"></div>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud" id="hud">
+    <div class="stat-pill money-pill">
+      <span class="emoji">💰</span>
+      <span class="val" id="money">100</span><span style="font-size:13px;color:var(--muted);font-weight:700">€</span>
+    </div>
+
+    <div class="stat-pill day-pill">
+      <span class="emoji">📅</span>
+      <span style="font-weight:600;font-size:12px">Día</span>
+      <span class="val" id="day">1</span>
+    </div>
+
+    <div class="stat-pill">
+      <span class="emoji">👷</span>
+      <span class="val" id="workerCount">0</span>
+      <span style="font-size:11px;color:var(--muted)">emp.</span>
+    </div>
+
+    <div class="rank-pill stat-pill">
+      <span class="emoji">🏪</span>
+      <span class="val" id="storeRank">Pequeña tienda</span>
+    </div>
+  </div>
+
+  <!-- STAT BARS -->
+  <div class="stats-section">
+    <div class="stats-title">Estado del negocio</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="sc-label">😊 Felicidad</div>
+        <div class="sc-val" id="happiness">100</div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-happiness" style="width:100%;background:#66bb6a"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">🧼 Limpieza</div>
+        <div class="sc-val" id="cleanliness">100</div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-cleanliness" style="width:100%;background:#42a5f5"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">⭐ Reputación</div>
+        <div class="sc-val" id="reputation">50</div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-reputation" style="width:50%;background:#ffa726"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button class="action-btn" id="btn-hire" onclick="hireWorker()">
+      <span class="icon">👷</span>
+      <span id="hire-label">Contratar</span>
+    </button>
+    <button class="action-btn" id="btn-upgrade" onclick="upgradeStore()">
+      <span class="icon">📈</span>
+      <span id="upgrade-label">Mejorar</span>
+    </button>
+    <button class="action-btn" id="btn-expand" onclick="expandStore()">
+      <span class="icon">🏗️</span>
+      <span id="expand-label">Expandir</span>
+    </button>
+  </div>
+
+  <!-- SHOP -->
+  <div class="shop-section">
+    <div class="shop-title">🛍 Comprar stock</div>
+    <div class="shop-grid" id="shop"></div>
+  </div>
+
+  <!-- SETTINGS BUTTON -->
+  <div style="display:flex;justify-content:flex-end;padding:6px 12px 2px;background:white;border-bottom:1px solid #e8f5e9;">
+    <button onclick="openSettings()" style="border:none;background:none;font-size:20px;cursor:pointer;padding:2px 6px;border-radius:8px;" title="Ajustes">⚙️</button>
+    <button onclick="exportSave()" style="border:none;background:none;font-size:18px;cursor:pointer;padding:2px 6px;border-radius:8px;" title="Exportar partida">📤</button>
+    <button onclick="triggerImport()" style="border:none;background:none;font-size:18px;cursor:pointer;padding:2px 6px;border-radius:8px;" title="Importar partida">📥</button>
+    <input type="file" id="importFile" style="display:none" accept=".json" onchange="importSave(event)">
+  </div>
+
+  <!-- LOG -->
+  <div class="log-section">
+    <div class="log-title">📋 Registro de eventos</div>
+    <div class="log" id="log"></div>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ──
+let day         = 1;
+let money       = 100;
+let workers     = [];
+let storeLevel  = 1;
+let storeSize   = 260;
+let hireCost    = 50;
+let expandCost  = 150;
+let happiness   = 100;
+let cleanliness = 100;
+let reputation  = 50;
+let gameRunning = false;
+let gameLoopStarted = false;
+
+// Historic stats
+let stats = { totalEarned: 0, totalClients: 0, bestDay: 0, dayEarnings: 0 };
+
+let settings = { sound: true, speed: 1, difficulty: "normal" };
+
+let achievements = { firstMoney: false, tenWorkers: false, bigStore: false };
+
+let products = {
+  drink: { emoji: "🧃", stock: 5, cost: 10, profit: 4 },
+  fruit: { emoji: "🍎", stock: 5, cost: 8,  profit: 3 },
+  can:   { emoji: "🥫", stock: 5, cost: 12, profit: 5 }
+};
+
+let lockedProducts = [
+  { key: "bread", data: { emoji: "🍞", stock: 5, cost: 6,  profit: 2 } },
+  { key: "milk",  data: { emoji: "🥛", stock: 5, cost: 9,  profit: 4 } },
+  { key: "meat",  data: { emoji: "🍗", stock: 5, cost: 15, profit: 7 } }
+];
+
+const shelfPositions = [
+  {x:20,y:20},{x:300,y:20},{x:120,y:80},{x:20,y:140},
+  {x:300,y:140},{x:180,y:20},{x:60,y:80}
+];
+
+const CLIENT_EMOJIS = ["🧍","🧍‍♀️","👨‍👩‍👦","👵","🧑","👨‍💼","🙋","🛒"];
+
+// ── SETTINGS ──
+function openSettings() {
+  if (!gameRunning && document.getElementById("menu").style.display !== "none") {
+    // show settings from menu too
+  }
+  document.getElementById("soundToggle").checked = settings.sound;
+  document.getElementById("speedSelect").value   = settings.speed;
+  document.getElementById("diffSelect").value    = settings.difficulty;
+  renderHistoricStats();
+  document.getElementById("settingsPanel").classList.add("open");
+}
+
+function closeSettings() {
+  settings.sound      = document.getElementById("soundToggle").checked;
+  settings.speed      = parseFloat(document.getElementById("speedSelect").value);
+  settings.difficulty = document.getElementById("diffSelect").value;
+  document.getElementById("settingsPanel").classList.remove("open");
+  showToast("✅ Ajustes guardados");
+}
+
+function renderHistoricStats() {
+  document.getElementById("historicStats").innerHTML = `
+    💰 Total ganado: <b>${stats.totalEarned}€</b><br>
+    🧍 Clientes atendidos: <b>${stats.totalClients}</b><br>
+    📅 Mejor día: <b>${stats.bestDay}€</b><br>
+    📅 Día actual: <b>${day}</b>
+  `;
+}
+
+// ── GAME FLOW ──
+function startGame() {
+  document.getElementById("menu").style.display = "none";
+  gameRunning = true;
+  startLoops();
+  log("🎮 Juego iniciado");
+  showToast("¡Bienvenido a tu supermercado!");
+}
+
+function resetGame() {
+  if (!confirm("¿Seguro que quieres resetear? Se perderá el progreso no guardado.")) return;
+  localStorage.removeItem("save_1");
+
+  day = 1; money = 100; workers = []; storeLevel = 1; storeSize = 260;
+  hireCost = 50; expandCost = 150; happiness = 100; cleanliness = 100;
+  reputation = 50; gameRunning = false; gameLoopStarted = false;
+  stats = { totalEarned: 0, totalClients: 0, bestDay: 0, dayEarnings: 0 };
+  achievements = { firstMoney: false, tenWorkers: false, bigStore: false };
+
+  products = {
+    drink: { emoji: "🧃", stock: 5, cost: 10, profit: 4 },
+    fruit: { emoji: "🍎", stock: 5, cost: 8,  profit: 3 },
+    can:   { emoji: "🥫", stock: 5, cost: 12, profit: 5 }
+  };
+  lockedProducts = [
+    { key: "bread", data: { emoji: "🍞", stock: 5, cost: 6,  profit: 2 } },
+    { key: "milk",  data: { emoji: "🥛", stock: 5, cost: 9,  profit: 4 } },
+    { key: "meat",  data: { emoji: "🍗", stock: 5, cost: 15, profit: 7 } }
+  ];
+
+  document.getElementById("store").style.height = storeSize + "px";
+  document.getElementById("log").innerHTML = "";
+  document.getElementById("menu").style.display = "flex";
+  renderShop(); renderShelves(); updateUI();
+  log("🔄 Juego reiniciado");
+}
+
+// ── LOOPS ──
+function startLoops() {
+  if (gameLoopStarted) return;
+  gameLoopStarted = true;
+
+  const spd = () => settings.speed;
+
+  setInterval(() => { if (!gameRunning) return; assignTasks(); }, 6000 / spd());
+
+  setInterval(() => {
+    if (!gameRunning) return;
+    for (let i = 0; i < storeLevel; i++) spawnClient();
+  }, 3000 / spd());
+
+  setInterval(() => { if (!gameRunning) return; nextDay(); }, 10000 / spd());
+  setInterval(() => { if (!gameRunning) return; randomEvent(); }, 15000 / spd());
+
+  setInterval(() => {
+    if (!gameRunning) return;
+    workers.forEach(w => {
+      w.energy -= 5;
+      if (w.energy <= 0) { log("😴 Empleado descansando"); w.energy = 100; return; }
+      if (w.task === "reponer")  { Object.values(products).forEach(p => p.stock += Math.floor(w.efficiency)); log("📦 Reposición"); }
+      if (w.task === "limpieza") { cleanliness = Math.min(100, cleanliness + 2); log("🧹 Limpieza"); }
+      if (w.task === "clientes") { const earn = 3 + storeLevel; money += earn; stats.totalEarned += earn; stats.dayEarnings += earn; happiness = Math.min(100, happiness + 1); log("🧍 Atención a clientes"); }
+    });
+    renderShelves(); updateUI();
+  }, 4000 / spd());
+
+  setInterval(() => { if (!gameRunning) return; checkAchievements(); updateReputation(); }, 3000 / spd());
+}
+
+// ── SAVE / LOAD ──
+function saveGame(slot = 1) {
+  const data = { money, day, workers, products, storeLevel, storeSize, happiness, cleanliness, reputation, hireCost, expandCost, stats, achievements };
+  localStorage.setItem("save_" + slot, JSON.stringify(data));
+  showToast(`💾 Partida guardada en slot ${slot}`);
+}
+
+function loadGame(slot = 1) {
+  let raw = localStorage.getItem("save_" + slot);
+  if (!raw) { showToast("❌ No hay partida en ese slot"); return; }
+  const d = JSON.parse(raw);
+  money = d.money; day = d.day; workers = d.workers; products = d.products;
+  storeLevel = d.storeLevel; storeSize = d.storeSize; happiness = d.happiness;
+  cleanliness = d.cleanliness; reputation = d.reputation ?? 50;
+  hireCost = d.hireCost ?? 50; expandCost = d.expandCost ?? 150;
+  stats = d.stats ?? { totalEarned: 0, totalClients: 0, bestDay: 0, dayEarnings: 0 };
+  achievements = d.achievements ?? { firstMoney: false, tenWorkers: false, bigStore: false };
+  document.getElementById("store").style.height = storeSize + "px";
+  renderShop(); renderShelves(); updateUI();
+  showToast(`📂 Partida cargada (slot ${slot})`);
+  log(`📂 Partida del slot ${slot} cargada`);
+}
+
+function exportSave() {
+  const data = { money, day, workers, products, storeLevel, storeSize, happiness, cleanliness, reputation, hireCost, expandCost, stats, achievements };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `supermarket_save_day${day}.json`;
+  a.click();
+  showToast("📤 Partida exportada");
+}
+
+function triggerImport() {
+  document.getElementById("importFile").click();
+}
+
+function importSave(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const d = JSON.parse(e.target.result);
+      money = d.money; day = d.day; workers = d.workers; products = d.products;
+      storeLevel = d.storeLevel; storeSize = d.storeSize; happiness = d.happiness;
+      cleanliness = d.cleanliness; reputation = d.reputation ?? 50;
+      hireCost = d.hireCost ?? 50; expandCost = d.expandCost ?? 150;
+      stats = d.stats ?? { totalEarned: 0, totalClients: 0, bestDay: 0, dayEarnings: 0 };
+      achievements = d.achievements ?? { firstMoney: false, tenWorkers: false, bigStore: false };
+      document.getElementById("store").style.height = storeSize + "px";
+      renderShop(); renderShelves(); updateUI();
+      showToast("📥 Partida importada correctamente");
+      log("📥 Partida importada");
+    } catch { showToast("❌ Archivo inválido"); }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+// ── UI ──
+function updateUI() {
+  document.getElementById("storeRank").textContent   = getStoreRank();
+  document.getElementById("reputation").textContent  = Math.round(reputation);
+  document.getElementById("day").textContent         = day;
+  document.getElementById("money").textContent       = money;
+  document.getElementById("workerCount").textContent = workers.length;
+
+  const hap = Math.max(0, Math.round(happiness));
+  const cln = Math.max(0, Math.round(cleanliness));
+  const rep = Math.max(0, Math.round(reputation));
+
+  document.getElementById("happiness").textContent   = hap;
+  document.getElementById("cleanliness").textContent = cln;
+
+  // Bars
+  setBar("bar-happiness",   hap, [[70,"#66bb6a"],[40,"#ffa726"],[0,"#ef5350"]]);
+  setBar("bar-cleanliness", cln, [[70,"#42a5f5"],[40,"#ffa726"],[0,"#ef5350"]]);
+  setBar("bar-reputation",  rep, [[70,"#ffa726"],[40,"#ff7043"],[0,"#ef5350"]]);
+
+  // Buttons
+  const diffMult = settings.difficulty === "easy" ? 0.7 : settings.difficulty === "hard" ? 1.4 : 1;
+  document.getElementById("hire-label").textContent    = `Contratar (${hireCost}€)`;
+  document.getElementById("upgrade-label").textContent = `Mejorar (${Math.floor(100*storeLevel*diffMult)}€)`;
+  document.getElementById("expand-label").textContent  = `Expandir (${expandCost}€)`;
+
+  renderWorkers();
+}
+
+function setBar(id, val, thresholds) {
+  const el = document.getElementById(id);
+  el.style.width = val + "%";
+  for (const [t, color] of thresholds) {
+    if (val >= t) { el.style.background = color; break; }
+  }
+}
+
+function log(msg) {
+  const l = document.getElementById("log");
+  l.innerHTML += `<span style="color:var(--muted)">Día ${day}</span> ${msg}<br>`;
+  l.scrollTop = l.scrollHeight;
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ── ACHIEVEMENT BANNER ──
+let achTimer;
+function showAchievement(msg) {
+  const b = document.getElementById("achievementBanner");
+  b.textContent = msg;
+  b.classList.add("show");
+  clearTimeout(achTimer);
+  achTimer = setTimeout(() => b.classList.remove("show"), 3200);
+}
+
+// ── COIN POP ──
+function spawnCoinPop(x, y, amount) {
+  const store = document.getElementById("store");
+  const pop = document.createElement("div");
+  pop.className = "coin-pop";
+  pop.textContent = `+${amount}€`;
+  pop.style.left = x + "px";
+  pop.style.top  = y + "px";
+  store.appendChild(pop);
+  setTimeout(() => pop.remove(), 1500);
+}
+
+// ── SHOP ──
+function renderShop() {
+  const shop = document.getElementById("shop");
+  shop.innerHTML = "";
+  Object.keys(products).forEach(key => {
+    const p = products[key];
+    const btn = document.createElement("button");
+    btn.className = "shop-btn";
+    btn.textContent = `${p.emoji} Reponer (${p.cost}€)`;
+    btn.onclick = () => buyProduct(key);
+    shop.appendChild(btn);
+  });
+}
+
+function renderShelves() {
+  const container = document.getElementById("shelves");
+  container.innerHTML = "";
+  Object.keys(products).forEach((key, i) => {
+    const p = products[key];
+    const pos = shelfPositions[i] || {x:20, y:20};
+    const shelf = document.createElement("div");
+    shelf.className = "shelf" + (p.stock <= 2 ? " low" : "");
+    shelf.style.left = pos.x + "px";
+    shelf.style.top  = pos.y + "px";
+    shelf.textContent = `${p.emoji} ${p.stock}`;
+    container.appendChild(shelf);
+  });
+}
+
+function buyProduct(type) {
+  const p = products[type];
+  if (money >= p.cost) { money -= p.cost; p.stock += 3; log(`🛍 Reposición de ${type}`); }
+  else { showToast("❌ Dinero insuficiente"); }
+  renderShelves(); updateUI();
+}
+
+// ── WORKERS ──
+function hireWorker() {
+  const diffMult = settings.difficulty === "easy" ? 0.7 : settings.difficulty === "hard" ? 1.4 : 1;
+  const cost = Math.floor(hireCost * diffMult);
+  if (money >= cost) {
+    money -= cost; hireCost += 25;
+    workers.push({ task: "reponer", efficiency: 1 + Math.random(), energy: 100 });
+    log("👷 Empleado contratado");
+    showToast("👷 ¡Nuevo empleado contratado!");
+    updateUI();
+  } else { showToast("❌ Sin dinero para contratar"); }
+}
+
+function renderWorkers() {
+  const container = document.getElementById("workers");
+  container.innerHTML = "";
+  workers.forEach((w, i) => {
+    const div = document.createElement("div");
+    div.className = "worker";
+    div.style.left = (80 + i * 32) + "px";
+    div.textContent = w.task === "reponer" ? "📦" : w.task === "limpieza" ? "🧹" : "🧍‍♂️";
+    container.appendChild(div);
+  });
+}
+
+function assignTasks() {
+  workers.forEach(w => {
+    if (cleanliness < 50) w.task = "limpieza";
+    else if (Object.values(products).some(p => p.stock < 3)) w.task = "reponer";
+    else w.task = "clientes";
+  });
+}
+
+// ── STORE ACTIONS ──
+function expandStore() {
+  const diffMult = settings.difficulty === "easy" ? 0.7 : settings.difficulty === "hard" ? 1.4 : 1;
+  const cost = Math.floor(expandCost * diffMult);
+  if (money >= cost) {
+    money -= cost; storeSize += 60; expandCost += 100; cleanliness -= 5;
+    if (lockedProducts.length > 0) {
+      const newP = lockedProducts.shift();
+      products[newP.key] = newP.data;
+      log(`🆕 Nuevo producto desbloqueado: ${newP.key}`);
+      showToast(`🆕 ¡${newP.key} disponible!`);
+    }
+    document.getElementById("store").style.height = storeSize + "px";
+    renderShop(); renderShelves(); updateUI();
+    log("🏗 Tienda expandida");
+  } else { showToast("❌ Sin dinero para expandir"); }
+}
+
+function upgradeStore() {
+  const diffMult = settings.difficulty === "easy" ? 0.7 : settings.difficulty === "hard" ? 1.4 : 1;
+  const cost = Math.floor(100 * storeLevel * diffMult);
+  if (money >= cost) {
+    money -= cost; storeLevel++; happiness = Math.min(100, happiness + 5); cleanliness = Math.min(100, cleanliness + 5);
+    log("🏬 Tienda mejorada a nivel " + storeLevel);
+    showToast("📈 ¡Nivel " + storeLevel + "!");
+    updateUI();
+  } else { showToast("❌ Sin dinero para mejorar"); }
+}
+
+function getStoreRank() {
+  if (storeLevel < 3)  return "Pequeña tienda";
+  if (storeLevel < 6)  return "Supermercado";
+  if (storeLevel < 10) return "Hipermercado";
+  return "Imperio comercial";
+}
+
+// ── CLIENTS ──
+function spawnClient() {
+  const store = document.getElementById("store");
+  const c = document.createElement("div");
+  c.className = "client";
+  c.textContent = CLIENT_EMOJIS[Math.floor(Math.random() * CLIENT_EMOJIS.length)];
+  c.style.left = "420px"; c.style.top = "200px";
+  store.appendChild(c);
+
+  const keys  = Object.keys(products);
+  const items = Math.floor(Math.random() * 3) + 1;
+  const cart  = [];
+  for (let i = 0; i < items; i++) cart.push(keys[Math.floor(Math.random() * keys.length)]);
+
+  const levelBonus = 1 + storeLevel * 0.08;
+  const repBonus   = 0.5 + reputation / 100;
+
+  setTimeout(() => { c.style.left = "150px"; c.style.top = "80px"; }, 100);
+  setTimeout(() => { c.style.left = "40px";  c.style.top = (storeSize - 80) + "px"; }, 2000);
+  setTimeout(() => {
+    let total = 0;
+    cart.forEach(item => {
+      const p = products[item];
+      if (p && p.stock > 0) { p.stock--; total += p.profit; }
+    });
+    if (total > 0) {
+      const earned = Math.floor(total * levelBonus * repBonus);
+      money += earned;
+      stats.totalEarned += earned;
+      stats.totalClients++;
+      stats.dayEarnings += earned;
+      log(`🛒 Cliente compra ${cart.length} producto(s) (+${earned}€)`);
+      spawnCoinPop(40 + Math.random() * 60, storeSize - 100, earned);
+    } else {
+      log("😞 Cliente se va sin comprar (sin stock)");
+    }
+    c.remove(); renderShelves(); updateUI();
+  }, 3500);
+}
+
+// ── DAY / EVENTS ──
+function nextDay() {
+  // Best day tracking
+  if (stats.dayEarnings > stats.bestDay) stats.bestDay = stats.dayEarnings;
+  stats.dayEarnings = 0;
+
+  day++;
+  const diffMult = settings.difficulty === "hard" ? 1.3 : settings.difficulty === "easy" ? 0.7 : 1;
+  const salaries = Math.floor(workers.length * 12 * diffMult);
+  money -= salaries; happiness -= 2; cleanliness -= 3;
+  if (happiness < 50) money -= 10;
+  log(`🌅 Día ${day} — Sueldos: -${salaries}€`);
+  showToast(`📅 ¡Día ${day}!`);
+  updateUI();
+}
+
+function randomEvent() {
+  const r = Math.random();
+  if      (r < 0.15) { money -= 30;       log("🚨 ¡Robo en la tienda! (-30€)"); showToast("🚨 ¡Te han robado!"); }
+  else if (r < 0.30) { cleanliness -= 20; log("🧼 Inspección sanitaria (-20 limpieza)"); showToast("🧼 Inspección sanitaria"); }
+  else if (r < 0.45) { const bonus = 30 + storeLevel * 5; money += bonus; log(`📈 Black Friday! (+${bonus}€)`); showToast(`🎉 Black Friday! +${bonus}€`); }
+  else if (r < 0.60) { workers.forEach(w => w.energy = 100); log("☕ Motivación laboral (energía restaurada)"); showToast("☕ ¡Empleados motivados!"); }
+  updateUI();
+}
+
+// ── ACHIEVEMENTS ──
+function checkAchievements() {
+  if (!achievements.firstMoney && money >= 200)         { achievements.firstMoney = true; showAchievement("🏆 Logro: ¡Primer beneficio!"); log("🏆 Logro desbloqueado: Primer beneficio"); }
+  if (!achievements.tenWorkers && workers.length >= 10) { achievements.tenWorkers = true; showAchievement("🏆 Logro: ¡Empresa en crecimiento!"); log("🏆 Logro desbloqueado: Empresa en crecimiento"); }
+  if (!achievements.bigStore   && storeLevel >= 5)      { achievements.bigStore   = true; showAchievement("🏆 Logro: ¡Supermercado grande!"); log("🏆 Logro desbloqueado: Supermercado grande"); }
+}
+
+function updateReputation() {
+  if (cleanliness < 40) reputation -= 2;
+  if (happiness   < 40) reputation -= 2;
+  if (money > 500)      reputation += 1;
+  reputation = Math.max(0, Math.min(100, reputation));
+}
+
+// ── INIT ──
+window.onload = () => {
+  loadGame(1);
+  renderShop(); renderShelves(); updateUI();
+  document.getElementById("store").style.height = storeSize + "px";
+  setInterval(() => saveGame(1), 5000); // autosave slot 1
+};
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
